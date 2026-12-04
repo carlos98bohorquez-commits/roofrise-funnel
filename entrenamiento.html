@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrenamiento gratis | RoofRise</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<meta name="robots" content="noindex">
+</head>
+<body>
+<nav class="nav"><div class="wrap"><a class="logo" href="/"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#12283E"/><path d="M6 24 20 11l14 13" stroke="#FF6A1A" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 31V19m0 0-5 5m5-5 5 5" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Roof<b>Rise</b></span></a></div></nav>
+
+<header class="funnel-hero">
+  <div class="narrow">
+    <div class="progress"><span class="on"></span><span class="on"></span><span></span><span></span></div>
+    <span class="eyebrow">Paso 2 de 4 · Entrenamiento</span>
+    <h1 style="font-size:clamp(2rem,5vw,3.2rem);margin-top:.8rem"><span id="hi">Bienvenido</span>, dale play antes de que lo quitemos</h1>
+    <p>Míralo completo. Al final te explico cómo agendar una llamada gratis para revisar tu zona.</p>
+  </div>
+</header>
+
+<main class="narrow" style="padding-bottom:5rem">
+  <div class="video" id="video">
+    <!-- Para poner tu video: cambia VIDEO_EMBED abajo por el link de YouTube/Vimeo/Loom en formato embed -->
+    <div class="play"><svg width="34" height="34" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></div>
+    <div class="vlabel">Aquí va tu video de entrenamiento (VSL)</div>
+  </div>
+
+  <div class="takeaways">
+    <div><b>Anuncios</b><p>La oferta de inspección gratis y cómo segmentar por código postal.</p></div>
+    <div><b>Velocidad</b><p>Por qué el roofer que contesta primero se queda con el 70% de los trabajos.</p></div>
+    <div><b>Agenda</b><p>Cómo convertir un "solo estoy cotizando" en una inspección confirmada.</p></div>
+  </div>
+
+  <div class="card center" style="padding:2.4rem">
+    <span class="eyebrow">Siguiente paso</span>
+    <h2 style="margin:.8rem 0 .6rem">Agenda tu llamada de estrategia gratis</h2>
+    <p style="color:var(--muted);margin-bottom:1.6rem">30 minutos. Revisamos tu zona, tu competencia y cuántas inspecciones puedes conseguir al mes. Solo tomamos 4 compañías nuevas por mes.</p>
+    <a class="btn" href="/aplicar.html" style="max-width:460px">Quiero mi llamada →</a>
+  </div>
+</main>
+
+<footer><div class="wrap"><p>© <span id="yr"></span> RoofRise Marketing. Los resultados varían según cada negocio.</p></div></footer>
+
+<script src="/funnel.js"></script>
+<script>
+// Pega aquí el link embed de tu video, ej: "https://www.youtube.com/embed/XXXXXXXX"
+const VIDEO_EMBED = "";
+if (VIDEO_EMBED) {
+  document.getElementById("video").innerHTML =
+    `<iframe src="${VIDEO_EMBED}" style="width:100%;height:100%;border:0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
+}
+const lead = Funnel.get();
+if (lead.name) document.getElementById("hi").textContent = lead.name.split(" ")[0];
+document.getElementById("yr").textContent = new Date().getFullYear();
+</script>
+</body>
+</html>

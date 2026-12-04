@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¡Llamada confirmada! | RoofRise</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<meta name="robots" content="noindex">
+</head>
+<body>
+<nav class="nav"><div class="wrap"><a class="logo" href="/"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#12283E"/><path d="M6 24 20 11l14 13" stroke="#FF6A1A" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 31V19m0 0-5 5m5-5 5 5" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Roof<b>Rise</b></span></a></div></nav>
+
+<main class="narrow center" style="padding:4.5rem 0 5rem">
+  <div class="thanks-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg></div>
+  <span class="eyebrow">Confirmado</span>
+  <h1 style="font-size:clamp(2.2rem,5.5vw,3.6rem);margin-top:.8rem"><span id="who">Listo</span>, tu llamada está agendada</h1>
+  <p id="when" style="font-size:1.3rem;font-weight:700;color:var(--orange);margin-top:1rem"></p>
+
+  <div class="actions" style="margin-top:1.8rem" id="calBtns">
+    <a class="btn inline" id="gcal" target="_blank" rel="noopener">Agregar a Google Calendar</a>
+    <button class="btn ghost inline" id="ics">Descargar para Outlook / iPhone</button>
+  </div>
+
+  <div class="todo">
+    <div><b class="n">1</b><p><strong>Revisa tu email y tus mensajes.</strong> Te mandamos la confirmación y un recordatorio el día de la llamada.</p></div>
+    <div><b class="n">2</b><p><strong>Ten a mano tus números.</strong> Cuántos trabajos cerraste el mes pasado y de dónde vinieron.</p></div>
+    <div><b class="n">3</b><p><strong>Llega 5 minutos antes</strong> y desde un lugar tranquilo, no desde el techo. 😉</p></div>
+  </div>
+</main>
+
+<footer><div class="wrap"><p>© <span id="yr"></span> RoofRise Marketing.</p></div></footer>
+
+<script src="/funnel.js"></script>
+<script>
+document.getElementById("yr").textContent = new Date().getFullYear();
+const lead = Funnel.get();
+if (lead.name) document.getElementById("who").textContent = lead.name.split(" ")[0];
+const b = lead.booking;
+if (!b) {
+  document.getElementById("calBtns").classList.add("hidden");
+} else {
+  const start = new Date(b.start), end = new Date(b.end);
+  const tz = b.timeZone || "America/New_York";
+  document.getElementById("when").textContent = new Intl.DateTimeFormat("es-US", {
+    timeZone: tz, weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit", hour12: true
+  }).format(start) + " (hora del Este)";
+
+  const stamp = d => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const title = "Llamada de estrategia · RoofRise";
+  const details = "Revisamos tu zona, tu competencia y un plan de inspecciones para los próximos 90 días.";
+  document.getElementById("gcal").href =
+    "https://calendar.google.com/calendar/render?action=TEMPLATE" +
+    "&text=" + encodeURIComponent(title) +
+    "&dates=" + stamp(start) + "/" + stamp(end) +
+    "&details=" + encodeURIComponent(details);
+
+  document.getElementById("ics").onclick = () => {
+    const ics = [
+      "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//RoofRise//Booking//ES", "BEGIN:VEVENT",
+      "UID:" + stamp(start) + "-" + Math.random().toString(36).slice(2) + "@roofrise",
+      "DTSTAMP:" + stamp(new Date()), "DTSTART:" + stamp(start), "DTEND:" + stamp(end),
+      "SUMMARY:" + title, "DESCRIPTION:" + details,
+      "BEGIN:VALARM", "TRIGGER:-PT30M", "ACTION:DISPLAY", "DESCRIPTION:Recordatorio", "END:VALARM",
+      "END:VEVENT", "END:VCALENDAR"
+    ].join("\r\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
+    a.download = "llamada-roofrise.ics";
+    a.click();
+  };
+}
+</script>
+</body>
+</html>

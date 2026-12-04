@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agenda tu llamada | RoofRise</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<meta name="robots" content="noindex">
+</head>
+<body>
+<nav class="nav"><div class="wrap"><a class="logo" href="/"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#12283E"/><path d="M6 24 20 11l14 13" stroke="#FF6A1A" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 31V19m0 0-5 5m5-5 5 5" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Roof<b>Rise</b></span></a></div></nav>
+
+<header class="funnel-hero">
+  <div class="wrap">
+    <div class="progress"><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span></div>
+    <span class="eyebrow">Paso 4 de 4 · Agenda</span>
+    <h1 style="font-size:clamp(2rem,5vw,3.2rem);margin-top:.8rem">Elige el día y la hora de tu llamada</h1>
+  </div>
+</header>
+
+<main class="wrap" style="padding-bottom:5rem;max-width:980px">
+  <div class="booking">
+    <aside class="side">
+      <span class="eyebrow">RoofRise</span>
+      <h3 style="margin-top:.6rem;font-size:1.9rem">Llamada de estrategia para roofers</h3>
+      <div class="meta">
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>30 minutos</div>
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 10l4.5-3v10L15 14M3 7h12v10H3z"/></svg>Videollamada o teléfono</div>
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Hora del Este (Miami)</div>
+      </div>
+      <p style="margin-top:1.4rem;color:var(--muted);font-size:.95rem">En la llamada vamos a revisar:</p>
+      <ul style="margin:.6rem 0 0 1.1rem;color:var(--muted);font-size:.95rem;display:grid;gap:.3rem">
+        <li>Cuántos dueños de casa buscan roofer en tu zona</li>
+        <li>Qué está haciendo tu competencia</li>
+        <li>Un plan de inspecciones para los próximos 90 días</li>
+      </ul>
+    </aside>
+
+    <div class="main">
+      <!-- Paso A: calendario -->
+      <div id="viewCal">
+        <div class="cal-head">
+          <b id="monthLabel"></b>
+          <div class="cal-nav"><button id="prevM" aria-label="Mes anterior">‹</button><button id="nextM" aria-label="Mes siguiente">›</button></div>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+        <p class="tz">Horarios en hora del Este (EST/EDT).</p>
+      </div>
+
+      <!-- Paso B: horas -->
+      <div id="viewSlots" class="hidden">
+        <button class="back" id="backCal">← Cambiar día</button>
+        <h3 id="dayLabel" style="font-size:1.4rem;margin-bottom:1rem"></h3>
+        <div class="slots" id="slots"></div>
+      </div>
+
+      <!-- Paso C: confirmar -->
+      <form id="viewConfirm" class="hidden" novalidate>
+        <button type="button" class="back" id="backSlots">← Cambiar hora</button>
+        <div class="summary" id="summary"></div>
+        <div class="field"><label>Nombre</label><input name="name" required autocomplete="name"></div>
+        <div class="row2">
+          <div class="field"><label>Email</label><input name="email" type="email" required autocomplete="email"></div>
+          <div class="field"><label>Teléfono</label><input name="phone" type="tel" required autocomplete="tel"></div>
+        </div>
+        <div class="field"><label>¿Algo que debamos saber antes de la llamada?</label><textarea name="notes" rows="3" placeholder="Opcional"></textarea></div>
+        <button class="btn" type="submit" id="confirmBtn">Confirmar llamada</button>
+        <div class="err" id="cerr" role="alert"></div>
+      </form>
+    </div>
+  </div>
+</main>
+
+<script src="/funnel.js"></script>
+<script>
+/* ===== Configuración del calendario ===== */
+const CONFIG = {
+  timeZone: "America/New_York",
+  durationMin: 30,            // duración de la llamada
+  stepMin: 30,                // cada cuánto empieza un horario
+  minNoticeHours: 4,          // no permitir reservas con menos de X horas
+  daysAhead: 21,              // cuántos días hacia adelante se puede reservar
+  // horario por día de la semana (0=domingo … 6=sábado). [inicio, fin] en hora local
+  hours: {
+    1: [["09:00", "12:00"], ["13:00", "18:00"]],
+    2: [["09:00", "12:00"], ["13:00", "18:00"]],
+    3: [["09:00", "12:00"], ["13:00", "18:00"]],
+    4: [["09:00", "12:00"], ["13:00", "18:00"]],
+    5: [["09:00", "12:00"], ["13:00", "16:00"]],
+    6: [["10:00", "13:00"]],
+  },
+  blockedDates: ["2026-12-24", "2026-12-25", "2026-12-31", "2027-01-01"], // feriados
+};
+
+/* ===== Utilidades de zona horaria ===== */
+const MONTHS = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+const DOW = ["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"];
+const DOW_LONG = ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+const pad = n => String(n).padStart(2, "0");
+const ymd = (y, m, d) => `${y}-${pad(m + 1)}-${pad(d)}`;
+
+function tzParts(date, tz = CONFIG.timeZone) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", {
+    timeZone: tz, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit"
+  }).formatToParts(date).map(x => [x.type, x.value]));
+  return { y: +p.year, m: +p.month - 1, d: +p.day, h: +p.hour, min: +p.minute, s: +p.second };
+}
+// convierte una hora "de pared" en Miami a un instante UTC
+function zonedToUtc(y, m, d, h, min) {
+  let guess = Date.UTC(y, m, d, h, min);
+  for (let k = 0; k < 2; k++) {
+    const p = tzParts(new Date(guess));
+    const asUtc = Date.UTC(p.y, p.m, p.d, p.h, p.min);
+    guess += Date.UTC(y, m, d, h, min) - asUtc;
+  }
+  return new Date(guess);
+}
+const fmtTime = dt => new Intl.DateTimeFormat("es-US", { timeZone: CONFIG.timeZone, hour: "numeric", minute: "2-digit", hour12: true }).format(dt);
+
+/* ===== Disponibilidad ===== */
+let busy = new Set(); // ISO strings de horarios ya reservados (vienen de /api/slots)
+
+function slotsFor(y, m, d) {
+  const key = ymd(y, m, d);
+  if (CONFIG.blockedDates.includes(key)) return [];
+  const dow = new Date(Date.UTC(y, m, d)).getUTCDay();
+  const ranges = CONFIG.hours[dow] || [];
+  const now = Date.now(), minStart = now + CONFIG.minNoticeHours * 3600e3;
+  const out = [];
+  for (const [a, b] of ranges) {
+    const [ah, am] = a.split(":").map(Number), [bh, bm] = b.split(":").map(Number);
+    for (let t = ah * 60 + am; t + CONFIG.durationMin <= bh * 60 + bm; t += CONFIG.stepMin) {
+      const start = zonedToUtc(y, m, d, Math.floor(t / 60), t % 60);
+      if (start.getTime() < minStart) continue;
+      if (busy.has(start.toISOString())) continue;
+      out.push(start);
+    }
+  }
+  return out;
+}
+
+const today = tzParts(new Date());
+const lastDay = (() => { const t = new Date(Date.UTC(today.y, today.m, today.d + CONFIG.daysAhead)); return Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate()); })();
+const todayUtc = Date.UTC(today.y, today.m, today.d);
+let view = { y: today.y, m: today.m };
+let selDate = null, selSlot = null;
+
+const $ = id => document.getElementById(id);
+function renderMonth() {
+  $("monthLabel").textContent = `${MONTHS[view.m]} ${view.y}`;
+  const grid = $("calGrid");
+  grid.innerHTML = DOW.map(d => `<div class="dow">${d}</div>`).join("");
+  const first = new Date(Date.UTC(view.y, view.m, 1)).getUTCDay();
+  const days = new Date(Date.UTC(view.y, view.m + 1, 0)).getUTCDate();
+  for (let k = 0; k < first; k++) grid.insertAdjacentHTML("beforeend", "<span></span>");
+  let firstAvail = null;
+  for (let d = 1; d <= days; d++) {
+    const t = Date.UTC(view.y, view.m, d);
+    const inRange = t >= todayUtc && t <= lastDay;
+    const avail = inRange && slotsFor(view.y, view.m, d).length > 0;
+    const b = document.createElement("button");
+    b.textContent = d;
+    b.type = "button";
+    if (t === todayUtc) b.classList.add("today");
+    if (avail) {
+      b.classList.add("avail");
+      b.setAttribute("aria-label", `${d} de ${MONTHS[view.m]}, disponible`);
+      b.onclick = () => pickDay(view.y, view.m, d);
+      if (!firstAvail) firstAvail = d;
+    } else b.disabled = true;
+    if (selDate && selDate.y === view.y && selDate.m === view.m && selDate.d === d) b.classList.add("sel");
+    grid.appendChild(b);
+  }
+  $("prevM").disabled = view.y === today.y && view.m === today.m;
+  const lastD = new Date(lastDay);
+  $("nextM").disabled = view.y === lastD.getUTCFullYear() && view.m === lastD.getUTCMonth();
+}
+$("prevM").onclick = () => { view.m--; if (view.m < 0) { view.m = 11; view.y--; } renderMonth(); };
+$("nextM").onclick = () => { view.m++; if (view.m > 11) { view.m = 0; view.y++; } renderMonth(); };
+
+function pickDay(y, m, d) {
+  selDate = { y, m, d };
+  const dow = new Date(Date.UTC(y, m, d)).getUTCDay();
+  $("dayLabel").textContent = `${DOW_LONG[dow][0].toUpperCase() + DOW_LONG[dow].slice(1)} ${d} de ${MONTHS[m].toLowerCase()}`;
+  const list = slotsFor(y, m, d);
+  $("slots").innerHTML = list.length ? "" : `<p class="slots-empty">No quedan horarios este día.</p>`;
+  list.forEach(dt => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = fmtTime(dt);
+    b.onclick = () => pickSlot(dt);
+    $("slots").appendChild(b);
+  });
+  show("viewSlots");
+}
+function pickSlot(dt) {
+  selSlot = dt;
+  const { y, m, d } = selDate;
+  const dow = new Date(Date.UTC(y, m, d)).getUTCDay();
+  const end = new Date(dt.getTime() + CONFIG.durationMin * 60e3);
+  $("summary").innerHTML = `${DOW_LONG[dow]} ${d} de ${MONTHS[m].toLowerCase()}, ${fmtTime(dt)} – ${fmtTime(end)}<small>Hora del Este · Llamada de estrategia RoofRise</small>`;
+  show("viewConfirm");
+}
+function show(id) { ["viewCal", "viewSlots", "viewConfirm"].forEach(v => $(v).classList.toggle("hidden", v !== id)); }
+$("backCal").onclick = () => { show("viewCal"); renderMonth(); };
+$("backSlots").onclick = () => show("viewSlots");
+
+/* ===== Confirmación ===== */
+const lead = Funnel.get();
+const cf = $("viewConfirm");
+["name", "email", "phone"].forEach(k => { if (lead[k]) cf.elements[k].value = lead[k]; });
+
+cf.addEventListener("submit", async e => {
+  e.preventDefault();
+  const err = $("cerr"); err.textContent = "";
+  const data = Object.fromEntries(new FormData(cf));
+  Object.keys(data).forEach(k => data[k] = String(data[k]).trim());
+  if (!data.name) return (err.textContent = "Escribe tu nombre.");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) return (err.textContent = "Revisa tu email.");
+  if (data.phone.replace(/\D/g, "").length < 10) return (err.textContent = "Escribe un teléfono de 10 dígitos.");
+  const btn = $("confirmBtn"); btn.disabled = true; btn.textContent = "Confirmando…";
+  const merged = Funnel.set(data);
+  const booking = {
+    start: selSlot.toISOString(),
+    end: new Date(selSlot.getTime() + CONFIG.durationMin * 60e3).toISOString(),
+    timeZone: CONFIG.timeZone,
+  };
+  const res = await Funnel.post("/api/book", { ...merged, ...booking });
+  if (res && res.ok === false && res.error === "taken") {
+    btn.disabled = false; btn.textContent = "Confirmar llamada";
+    busy.add(booking.start);
+    err.textContent = "Ese horario se acaba de ocupar. Elige otro, por favor.";
+    pickDay(selDate.y, selDate.m, selDate.d);
+    return;
+  }
+  Funnel.set({ booking });
+  location.href = "/gracias.html";
+});
+
+/* ===== Inicio ===== */
+(async () => {
+  try {
+    const r = await fetch("/api/slots");
+    if (r.ok) { const j = await r.json(); (j.busy || []).forEach(s => busy.add(new Date(s).toISOString())); }
+  } catch {}
+  // si este mes ya no tiene días, saltar al siguiente
+  renderMonth();
+  if (!document.querySelector("#calGrid .avail") && !$("nextM").disabled) $("nextM").click();
+})();
+</script>
+</body>
+</html>
